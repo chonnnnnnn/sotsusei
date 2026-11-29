@@ -33,6 +33,8 @@
   <div class="field" data-post-form-target="prefectureField">
     <%= f.label :prefecture, "都道府県" %>
     <%= f.select :prefecture, Post::PREFECTURES, include_blank: "選択してください" %>
+    <%= f.label :address, "住所（任意）" %>
+    <%= f.text_field :address, placeholder: "例：千代田区丸の内1-9-1" %>
   </div>
 
   <fieldset class="field">
@@ -69,12 +71,4 @@
   </div>
 
   <%= f.submit submit_label %>
-
-  <%= form_with(model: post) do |form| %>
-    <div>
-      <%= form.label :image, "画像" %>
-      <%= form.file_field :image %>
-    </div>
-    <%= form.submit %>
-  <% end %>
 <% end %>

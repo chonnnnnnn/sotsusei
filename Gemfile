@@ -80,3 +80,7 @@ gem "image_processing", "~> 1.2" # リサイズ等を行う場合
 # Error monitoring [https://docs.sentry.io/platforms/ruby/guides/rails/]
 gem "sentry-ruby"
 gem "sentry-rails"
+
+# Geocoding (address -> latitude/longitude) [https://github.com/alexreisner/geocoder]
+gem "geocoder"
+

@@ -2,6 +2,8 @@ class Post < ApplicationRecord
   belongs_to :user
   has_one_attached :image
 
+  geocoded_by :full_address
+
   POST_TYPE_LABELS = { eat_out: "外食", purchase: "購入品" }.freeze
   GENRE_LABELS = { japanese: "和食", western: "洋食", chinese: "中華", cafe: "カフェ", product: "購入品", other: "その他" }.freeze
   REPEAT_INTENTION_LABELS = { yes: "リピ確定", undecided: "検討中", no: "次は別の" }.freeze
@@ -29,6 +31,9 @@ class Post < ApplicationRecord
   validates :genre, presence: true, if: :eat_out?
   validates :repeat_intention, presence: true
   validates :prefecture, presence: true, inclusion: { in: PREFECTURES }, if: :eat_out?
+  validates :address, length: { maximum: 255 }
+
+  after_validation :update_coordinates, if: :geocode_target_changed?
 
   def post_type_label
     POST_TYPE_LABELS[post_type&.to_sym]
@@ -40,5 +45,27 @@ class Post < ApplicationRecord
 
   def repeat_intention_label
     REPEAT_INTENTION_LABELS[repeat_intention&.to_sym]
+  end
+
+  def full_address
+    [ prefecture, address ].compact_blank.join
+  end
+
+  private
+
+  def geocode_target_changed?
+    will_save_change_to_address? || will_save_change_to_prefecture?
+  end
+
+  def update_coordinates
+    # 住所を消したときや取得に失敗したときに、古い座標が残らないよう一度クリアする
+    self.latitude = self.longitude = nil
+    return if address.blank?
+
+    geocode
+  rescue Geocoder::Error, Timeout::Error, SocketError, Errno::ECONNREFUSED => e
+    # 通信やAPIのエラーなら投稿は保存し、原因だけSentryに記録する
+    # （プログラムのミスは握りつぶさず、エラーとして表に出す）
+    Sentry.capture_exception(e)
   end
 end
