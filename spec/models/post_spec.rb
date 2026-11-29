@@ -92,6 +92,81 @@ RSpec.describe Post do
     end
   end
 
+  describe "ジオコーディング" do
+    let(:address) { "千代田区丸の内1-9-1" }
+
+    it "住所付きで保存すると緯度経度が入る" do
+      post = described_class.create!(valid_eat_out_attributes.merge(address: address))
+
+      expect(post.latitude).to be_within(0.000001).of(35.681236)
+      expect(post.longitude).to be_within(0.000001).of(139.767125)
+    end
+
+    it "住所がなければAPIを呼ばず、緯度経度は空のまま" do
+      allow(Geocoder).to receive(:search).and_call_original
+
+      post = described_class.create!(valid_eat_out_attributes)
+
+      expect(Geocoder).not_to have_received(:search)
+      expect(post.latitude).to be_nil
+    end
+
+    it "住所が見つからなくても投稿は保存され、緯度経度は空になる" do
+      Geocoder::Lookup::Test.add_stub("東京都存在しない住所", [])
+
+      post = described_class.create!(valid_eat_out_attributes.merge(address: "存在しない住所"))
+
+      expect(post).to be_persisted
+      expect(post.latitude).to be_nil
+    end
+
+    it "APIでエラーが起きても投稿は保存され、Sentryに記録される" do
+      allow(Geocoder).to receive(:search).and_raise(Timeout::Error)
+      allow(Sentry).to receive(:capture_exception)
+
+      post = described_class.create!(valid_eat_out_attributes.merge(address: address))
+
+      expect(post).to be_persisted
+      expect(post.latitude).to be_nil
+      expect(Sentry).to have_received(:capture_exception)
+    end
+
+    context "保存済みの投稿を更新するとき" do
+      let!(:post) { described_class.create!(valid_eat_out_attributes.merge(address: address)) }
+
+      it "住所以外を変えたときはAPIを呼ばない" do
+        allow(Geocoder).to receive(:search).and_call_original
+
+        post.update!(memo: "また行きたい")
+
+        expect(Geocoder).not_to have_received(:search)
+      end
+
+      it "住所を変えると緯度経度を取り直す" do
+        Geocoder::Lookup::Test.add_stub("東京都新宿区西新宿2-8-1", [ { "coordinates" => [ 35.689634, 139.692101 ] } ])
+
+        post.update!(address: "新宿区西新宿2-8-1")
+
+        expect(post.latitude).to be_within(0.000001).of(35.689634)
+      end
+
+      it "住所を消すと緯度経度も空になる" do
+        post.update!(address: "")
+
+        expect(post.latitude).to be_nil
+        expect(post.longitude).to be_nil
+      end
+
+      it "新しい住所の取得に失敗したとき、古い座標を残さない" do
+        Geocoder::Lookup::Test.add_stub("東京都存在しない住所", [])
+
+        post.update!(address: "存在しない住所")
+
+        expect(post.latitude).to be_nil
+      end
+    end
+  end
+
   describe "ラベル表示用メソッド" do
     it "post_type_labelが日本語ラベルを返す" do
       expect(described_class.new(post_type: "eat_out").post_type_label).to eq("外食")

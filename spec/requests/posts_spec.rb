@@ -93,6 +93,29 @@ RSpec.describe "Posts" do
         expect(response).to have_http_status(:unprocessable_content)
       end
     end
+
+        context "住所の位置情報が取得できないとき" do
+      before { Geocoder::Lookup::Test.add_stub("東京都存在しない住所", []) }
+
+      it "エラー画面にならず、投稿が作成される" do
+        expect do
+          post posts_path, params: {
+            post: {
+              post_type: "eat_out",
+              name: "新しいお店",
+              date: Date.current,
+              prefecture: "東京都",
+              address: "存在しない住所",
+              genre: "japanese",
+              repeat_intention: "yes"
+            }
+          }
+        end.to change(Post, :count).by(1)
+
+        expect(response).to redirect_to(new_post_path(post_type: "eat_out"))
+        expect(Post.last.latitude).to be_nil
+      end
+    end
   end
 
   describe "GET /posts/:id" do

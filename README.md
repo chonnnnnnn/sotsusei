@@ -171,3 +171,12 @@ Figma：<https://www.figma.com/design/CQcPLoA78uJcrTdJ51Ea4Q/%E5%8D%92%E5%88%B6?
 
  ### ER図
 [![Image from Gyazo](https://i.gyazo.com/fb47f240db504613a54ae2de66f5535a.png)](https://gyazo.com/fb47f240db504613a54ae2de66f5535a)
+
+### 環境変数の設定
+
+```bash
+cp .env.example .env
+```
+
+`.env`を開き、各値を設定してください。
+`GOOGLE_GEOCODING_API_KEY`が未設定でも起動はできますが、住所から緯度経度を取得する処理は行われません。
