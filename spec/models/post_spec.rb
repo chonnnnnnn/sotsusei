@@ -103,10 +103,11 @@ RSpec.describe Post do
     end
 
     it "住所がなければAPIを呼ばず、緯度経度は空のまま" do
-      expect(Geocoder).not_to receive(:search)
+      allow(Geocoder).to receive(:search).and_call_original
 
       post = described_class.create!(valid_eat_out_attributes)
 
+      expect(Geocoder).not_to have_received(:search)
       expect(post.latitude).to be_nil
     end
 
@@ -134,9 +135,11 @@ RSpec.describe Post do
       let!(:post) { described_class.create!(valid_eat_out_attributes.merge(address: address)) }
 
       it "住所以外を変えたときはAPIを呼ばない" do
-        expect(Geocoder).not_to receive(:search)
+        allow(Geocoder).to receive(:search).and_call_original
 
         post.update!(memo: "また行きたい")
+
+        expect(Geocoder).not_to have_received(:search)
       end
 
       it "住所を変えると緯度経度を取り直す" do

@@ -83,4 +83,3 @@ gem "sentry-rails"
 
 # Geocoding (address -> latitude/longitude) [https://github.com/alexreisner/geocoder]
 gem "geocoder"
-
