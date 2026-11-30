@@ -51,6 +51,9 @@
                 <span class="material-symbols-outlined text-primary text-[18px]">location_on</span>
                 <%= @post.prefecture.presence || "―" %>
               </p>
+              <% if @post.latitude.blank? %>
+                <p class="font-label-sm text-on-surface-variant mt-1">位置情報が未登録のため、地図には表示されません（編集画面から店舗を選ぶと登録できます）</p>
+              <% end %>
             </div>
 
             <div class="flex items-center gap-stack-sm">
