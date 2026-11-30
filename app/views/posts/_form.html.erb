@@ -33,8 +33,20 @@
   <div class="field" data-post-form-target="prefectureField">
     <%= f.label :prefecture, "都道府県" %>
     <%= f.select :prefecture, Post::PREFECTURES, include_blank: "選択してください" %>
-    <%= f.label :address, "住所（任意）" %>
-    <%= f.text_field :address, placeholder: "例：千代田区丸の内1-9-1" %>
+
+    <div data-controller="place-autocomplete">
+      <p>お店の場所（任意）</p>
+      <div data-place-autocomplete-target="container"></div>
+      <p data-place-autocomplete-target="selected" class="text-sm text-gray-600">
+        <%= "選択中：#{post.address}" if post.address.present? %>
+      </p>
+      <button type="button" data-action="place-autocomplete#clear">場所をクリア</button>
+
+      <%= f.hidden_field :address,   data: { place_autocomplete_target: "address" } %>
+      <%= f.hidden_field :latitude,  data: { place_autocomplete_target: "latitude" } %>
+      <%= f.hidden_field :longitude, data: { place_autocomplete_target: "longitude" } %>
+      <%= f.hidden_field :place_id,  data: { place_autocomplete_target: "placeId" } %>
+    </div>
   </div>
 
   <fieldset class="field">

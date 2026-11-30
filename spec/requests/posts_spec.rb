@@ -94,6 +94,20 @@ RSpec.describe "Posts" do
       end
     end
 
+    context "店舗検索で場所を選んで投稿するとき" do
+      it "place_idと座標がフォームの値どおりに保存される" do
+        attrs = {
+          post_type: "eat_out", name: "テスト食堂", date: Date.current, prefecture: "東京都",
+          genre: "japanese", repeat_intention: "yes", address: "東京都千代田区丸の内1-9-1",
+          latitude: "35.6812", longitude: "139.7671", place_id: "test_place_id"
+        }
+
+        post posts_path, params: { post: attrs }
+
+        expect([ Post.last.place_id, Post.last.latitude.to_f ]).to eq([ "test_place_id", 35.6812 ])
+      end
+    end
+
         context "住所の位置情報が取得できないとき" do
       before { Geocoder::Lookup::Test.add_stub("東京都存在しない住所", []) }
 
