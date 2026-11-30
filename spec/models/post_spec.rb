@@ -167,6 +167,53 @@ RSpec.describe Post do
     end
   end
 
+  describe "位置情報(店舗検索との連携)" do
+    it "店舗検索のplace_idがあれば、geocoderは呼ばれない" do
+      allow(Geocoder).to receive(:search).and_call_original
+
+      described_class.create!(valid_eat_out_attributes.merge(
+        address: "東京都千代田区丸の内1-9-1",
+        latitude: 35.6812,
+        longitude: 139.7671,
+        place_id: "test_place_id"
+      ))
+
+      expect(Geocoder).not_to have_received(:search)
+    end
+
+    it "店舗検索のplace_idがあれば、Googleが返した座標がそのまま保存される" do
+      post = described_class.create!(valid_eat_out_attributes.merge(
+        address: "東京都千代田区丸の内1-9-1",
+        latitude: 35.6812,
+        longitude: 139.7671,
+        place_id: "test_place_id"
+      ))
+
+      expect([ post.reload.latitude.to_f, post.longitude.to_f, post.place_id ])
+        .to eq([ 35.6812, 139.7671, "test_place_id" ])
+    end
+
+    it "購入品では位置情報(住所・緯度経度・place_id)がすべて消える" do
+      post = described_class.create!(valid_purchase_attributes.merge(
+        address: "東京都", latitude: 35.6812, longitude: 139.7671, place_id: "test_place_id"
+      ))
+
+      post.reload
+      expect(post.slice(:address, :latitude, :longitude, :place_id).values).to all(be_nil)
+    end
+
+    it "外食で場所を選んだ投稿を購入品に切り替えて保存すると、位置情報が消える" do
+      post = described_class.create!(valid_eat_out_attributes.merge(
+        address: "東京都千代田区丸の内1-9-1", latitude: 35.6812, longitude: 139.7671, place_id: "test_place_id"
+      ))
+
+      post.update!(valid_purchase_attributes)
+
+      post.reload
+      expect(post.slice(:address, :latitude, :longitude, :place_id).values).to all(be_nil)
+    end
+  end
+
   describe "ラベル表示用メソッド" do
     it "post_type_labelが日本語ラベルを返す" do
       expect(described_class.new(post_type: "eat_out").post_type_label).to eq("外食")

@@ -84,7 +84,7 @@ class PostsController < ApplicationController
   end
 
   def post_params
-    attrs = params.require(:post).permit(:post_type, :date, :name, :prefecture, :address, :genre, :repeat_intention, :memo, :image)
+    attrs = params.require(:post).permit(:post_type, :date, :name, :prefecture, :address, :latitude, :longitude, :place_id, :genre, :repeat_intention, :memo, :image)
     attrs.delete(:image) if attrs[:image].blank?
     attrs
   end

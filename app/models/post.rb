@@ -33,6 +33,7 @@ class Post < ApplicationRecord
   validates :prefecture, presence: true, inclusion: { in: PREFECTURES }, if: :eat_out?
   validates :address, length: { maximum: 255 }
 
+  before_validation :clear_location, unless: :eat_out?
   after_validation :update_coordinates, if: :geocode_target_changed?
 
   def post_type_label
@@ -53,7 +54,15 @@ class Post < ApplicationRecord
 
   private
 
+  # 購入品では位置情報を保存しない
+  def clear_location
+    self.address = self.latitude = self.longitude = self.place_id = nil
+  end
+
   def geocode_target_changed?
+    # 店舗検索で選んだ場合は、Googleが返した座標をそのまま使う
+    return false if place_id.present?
+
     will_save_change_to_address? || will_save_change_to_prefecture?
   end
 
