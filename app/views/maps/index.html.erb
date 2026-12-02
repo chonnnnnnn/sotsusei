@@ -1,0 +1,57 @@
+<% content_for :title, "マップ - これリピ！" %>
+<% content_for :head do %>
+  <meta name="turbo-cache-control" content="no-cache">
+<% end %>
+
+<div class="h-dvh flex flex-col bg-background overflow-hidden">
+  <header class="w-full bg-primary shadow-sm">
+    <div class="max-w-7xl mx-auto flex justify-between items-center px-container-margin py-4">
+      <div class="flex-1 flex items-center">
+        <h1 class="font-headline-lg text-headline-lg font-black text-on-primary">これリピ！</h1>
+      </div>
+      <nav class="hidden md:flex items-center gap-stack-md">
+        <%= link_to "外食", posts_path(post_type: "eat_out"), class: "text-on-primary/80 hover:bg-white/10 transition-colors px-3 py-2 rounded-lg font-label-md text-label-md" %>
+        <%= link_to "購入品", posts_path(post_type: "purchase"), class: "text-on-primary/80 hover:bg-white/10 transition-colors px-3 py-2 rounded-lg font-label-md text-label-md" %>
+        <%= link_to "マップ", map_path, class: "text-on-primary font-bold border-b-2 border-on-primary px-3 py-2 font-label-md text-label-md" %>
+      </nav>
+      <div class="flex-1 flex items-center justify-end gap-stack-sm text-on-primary">
+        <%= link_to edit_user_registration_path, class: "p-2 hover:bg-white/10 rounded-full transition-colors active:scale-95 duration-200" do %>
+          <span class="material-symbols-outlined">account_circle</span>
+        <% end %>
+        <%= button_to destroy_user_session_path, method: :delete,
+              class: "p-2 hover:bg-white/10 rounded-full transition-colors active:scale-95 duration-200",
+              form: { class: "contents" } do %>
+          <span class="material-symbols-outlined">logout</span>
+        <% end %>
+      </div>
+    </div>
+  </header>
+
+  <%# ヘッダー・ボトムナビは通常のフローに乗せ、マップはflex-1で残りの高さいっぱいに広げる %>
+  <div data-controller="map"
+       data-map-api-key-value="<%= ENV.fetch("GOOGLE_MAPS_API_KEY", "") %>"
+       class="w-full flex-1 min-h-0"></div>
+
+  <nav class="md:hidden w-full bg-white flex justify-around items-center py-3 border-t border-outline-variant/30 z-50">
+    <%= link_to posts_path(post_type: "eat_out"), class: "flex flex-col items-center gap-1 text-on-surface-variant" do %>
+      <span class="material-symbols-outlined">restaurant</span>
+      <span class="text-[10px] font-bold">外食</span>
+    <% end %>
+    <%= link_to posts_path(post_type: "purchase"), class: "flex flex-col items-center gap-1 text-on-surface-variant" do %>
+      <span class="material-symbols-outlined">shopping_bag</span>
+      <span class="text-[10px] font-bold">購入品</span>
+    <% end %>
+    <%= link_to map_path, class: "flex flex-col items-center gap-1 text-primary" do %>
+      <span class="material-symbols-outlined fill-icon">map</span>
+      <span class="text-[10px] font-bold">マップ</span>
+    <% end %>
+    <button type="button" class="flex flex-col items-center gap-1 text-on-surface-variant/40" disabled>
+      <span class="material-symbols-outlined">favorite</span>
+      <span class="text-[10px] font-bold">マイリスト</span>
+    </button>
+    <button type="button" class="flex flex-col items-center gap-1 text-on-surface-variant/40" disabled>
+      <span class="material-symbols-outlined">person</span>
+      <span class="text-[10px] font-bold">プロフィール</span>
+    </button>
+  </nav>
+</div>
